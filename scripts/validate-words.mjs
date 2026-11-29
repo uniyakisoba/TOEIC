@@ -13,6 +13,7 @@ const errors = []
 const warnings = []
 const seenIds = new Set()
 const seenWords = new Set()
+const seenSpellings = new Set()
 
 for (const w of words) {
   const label = `${w.id ?? '?'} (${w.word ?? '?'})`
@@ -28,9 +29,18 @@ for (const w of words) {
   if (!CATEGORIES.includes(w.category)) errors.push(`${label}: カテゴリ "${w.category}" が不正です`)
   if (!LEVELS.includes(w.level)) errors.push(`${label}: レベル "${w.level}" が不正です`)
 
-  // 例文に見出し語（語尾変化を考慮して末尾の e / y を除いた形）が含まれているか
-  const stem = String(w.word).toLowerCase().replace(/[ey]$/, '')
-  if (!String(w.example).toLowerCase().includes(stem)) warnings.push(`${label}: 例文に単語が含まれていない可能性があります`)
+  // 例文に見出し語が含まれているか。語尾変化（carry → carried など）を考慮して末尾の e / y を除き、
+  // 熟語（carry out など）は単語ごとに確かめる
+  const example = String(w.example).toLowerCase()
+  const parts = String(w.word).toLowerCase().split(/\s+/).filter((p) => p !== 'be') // be は was/is などに変わるので除く
+  if (!parts.every((part) => example.includes(part.replace(/[ey]$/, '')))) {
+    warnings.push(`${label}: 例文に単語が含まれていない可能性があります`)
+  }
+
+  // 同じつづりの単語が別の品詞でも入っていると、クイズで紛らわしいので警告
+  const spelling = String(w.word).toLowerCase()
+  if (seenSpellings.has(spelling)) warnings.push(`${label}: 同じつづりの単語が別の品詞でも登録されています`)
+  seenSpellings.add(spelling)
 }
 
 for (const m of warnings) console.warn('⚠ ' + m)
