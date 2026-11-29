@@ -10,7 +10,7 @@ const LEVELS = [600, 730, 860]
 const IRREGULAR = {
   bring: ['brought'], build: ['built'], come: ['came'], draw: ['drew', 'drawn'], freeze: ['froze', 'frozen'],
   sell: ['sold'], take: ['took', 'taken'], buy: ['bought'], pay: ['paid'], lay: ['laid'], hold: ['held'],
-  rebuild: ['rebuilt'], outsell: ['outsold'], make: ['made'], go: ['went', 'gone'], run: ['ran'], set: ['set'], put: ['put'], cut: ['cut'], get: ['got'],
+  rebuild: ['rebuilt'], mislead: ['misled'], outsell: ['outsold'], make: ['made'], go: ['went', 'gone'], run: ['ran'], set: ['set'], put: ['put'], cut: ['cut'], get: ['got'],
 }
 const FIELDS = ['id', 'word', 'pos', 'meaning', 'example', 'exampleJa', 'level', 'category']
 
