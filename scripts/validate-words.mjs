@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 
 const POS = ['noun', 'verb', 'adjective', 'adverb', 'preposition', 'conjunction', 'phrase']
-const CATEGORIES = ['general', 'office', 'meeting', 'hr', 'finance', 'sales', 'logistics', 'travel', 'events']
+const CATEGORIES = ['general', 'office', 'meeting', 'hr', 'finance', 'sales', 'logistics', 'travel', 'events', 'health', 'housing', 'tech', 'daily']
 const LEVELS = [600, 730, 860]
 const FIELDS = ['id', 'word', 'pos', 'meaning', 'example', 'exampleJa', 'level', 'category']
 

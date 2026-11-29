@@ -9,20 +9,26 @@ export interface QueueItem {
   state: CardState | null // null = まだ一度も学習していない新しい単語
 }
 
-/** 今日の学習キュー（出題順の並び）を作る：期限が来た復習 → 新しい単語 */
+/** 今日の学習キュー（出題順の並び）を作る：期限が来た復習 → 新しい単語（やさしいレベルから） */
 export function buildQueue(
   words: Word[], cards: Map<string, CardState>, date: DateString, newLimit: number,
 ): QueueItem[] {
   const due: QueueItem[] = []
-  const fresh: QueueItem[] = []
+  const unseen: Word[] = []
   for (const word of words) {
     const state = cards.get(word.id)
     if (state) {
       if (state.due <= date) due.push({ word, state })
-    } else if (fresh.length < newLimit) {
-      fresh.push({ word, state: null })
+    } else {
+      unseen.push(word)
     }
   }
+  // 新しい単語はやさしいレベルから（600 → 730 → 860）。同じレベルの中では収録順
+  const fresh: QueueItem[] = unseen
+    .map((word, order) => ({ word, order }))
+    .sort((a, b) => a.word.level - b.word.level || a.order - b.order)
+    .slice(0, newLimit)
+    .map(({ word }) => ({ word, state: null }))
   // 期限を長く過ぎているものから復習する
   due.sort((a, b) => a.state!.due.localeCompare(b.state!.due))
   return [...due, ...fresh]

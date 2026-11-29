@@ -21,6 +21,10 @@ export const CATEGORY_LABELS = {
   logistics: '物流・製造',
   travel: '旅行・交通',
   events: '飲食・イベント',
+  health: '健康・医療',
+  housing: '住宅・建設',
+  tech: 'IT・技術',
+  daily: '日常・生活',
 } as const
 
 export const LEVELS = [600, 730, 860] as const
