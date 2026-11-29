@@ -6,6 +6,12 @@ import { readFileSync } from 'node:fs'
 const POS = ['noun', 'verb', 'adjective', 'adverb', 'preposition', 'conjunction', 'phrase']
 const CATEGORIES = ['general', 'office', 'meeting', 'hr', 'finance', 'sales', 'logistics', 'travel', 'events', 'health', 'housing', 'tech', 'daily']
 const LEVELS = [600, 730, 860]
+// 不規則に変化する動詞の過去形・過去分詞（例文の照合用）
+const IRREGULAR = {
+  bring: ['brought'], build: ['built'], come: ['came'], draw: ['drew', 'drawn'], freeze: ['froze', 'frozen'],
+  sell: ['sold'], take: ['took', 'taken'], buy: ['bought'], pay: ['paid'], lay: ['laid'], hold: ['held'],
+  rebuild: ['rebuilt'], outsell: ['outsold'], make: ['made'], go: ['went', 'gone'], run: ['ran'], set: ['set'], put: ['put'], cut: ['cut'], get: ['got'],
+}
 const FIELDS = ['id', 'word', 'pos', 'meaning', 'example', 'exampleJa', 'level', 'category']
 
 const words = JSON.parse(readFileSync(new URL('../src/data/words.json', import.meta.url), 'utf8'))
@@ -32,8 +38,11 @@ for (const w of words) {
   // 例文に見出し語が含まれているか。語尾変化（carry → carried など）を考慮して末尾の e / y を除き、
   // 熟語（carry out など）は単語ごとに確かめる
   const example = String(w.example).toLowerCase()
-  const parts = String(w.word).toLowerCase().split(/\s+/).filter((p) => p !== 'be') // be は was/is などに変わるので除く
-  if (!parts.every((part) => example.includes(part.replace(/[ey]$/, '')))) {
+  // be は was/is などに、one's / oneself は your / yourself などに変わるので照合しない
+  const parts = String(w.word).toLowerCase().split(/\s+/).filter((p) => !['be', "one's", 'oneself'].includes(p))
+  const found = (part) =>
+    example.includes(part.replace(/[ey]$/, '')) || (IRREGULAR[part] ?? []).some((form) => example.includes(form))
+  if (!parts.every(found)) {
     warnings.push(`${label}: 例文に単語が含まれていない可能性があります`)
   }
 
