@@ -4,8 +4,14 @@
 import { readFileSync } from 'node:fs'
 
 const POS = ['noun', 'verb', 'adjective', 'adverb', 'preposition', 'conjunction', 'phrase']
-const CATEGORIES = ['general', 'office', 'meeting', 'hr', 'finance', 'sales', 'logistics', 'travel', 'events']
+const CATEGORIES = ['general', 'office', 'meeting', 'hr', 'finance', 'sales', 'logistics', 'travel', 'events', 'health', 'housing', 'tech', 'daily']
 const LEVELS = [600, 730, 860]
+// 不規則に変化する動詞の過去形・過去分詞（例文の照合用）
+const IRREGULAR = {
+  bring: ['brought'], build: ['built'], come: ['came'], draw: ['drew', 'drawn'], freeze: ['froze', 'frozen'],
+  sell: ['sold'], take: ['took', 'taken'], buy: ['bought'], pay: ['paid'], lay: ['laid'], hold: ['held'],
+  rebuild: ['rebuilt'], mislead: ['misled'], outsell: ['outsold'], make: ['made'], go: ['went', 'gone'], run: ['ran'], set: ['set'], put: ['put'], cut: ['cut'], get: ['got'],
+}
 const FIELDS = ['id', 'word', 'pos', 'meaning', 'example', 'exampleJa', 'level', 'category']
 
 const words = JSON.parse(readFileSync(new URL('../src/data/words.json', import.meta.url), 'utf8'))
@@ -13,6 +19,7 @@ const errors = []
 const warnings = []
 const seenIds = new Set()
 const seenWords = new Set()
+const seenSpellings = new Set()
 
 for (const w of words) {
   const label = `${w.id ?? '?'} (${w.word ?? '?'})`
@@ -28,9 +35,21 @@ for (const w of words) {
   if (!CATEGORIES.includes(w.category)) errors.push(`${label}: カテゴリ "${w.category}" が不正です`)
   if (!LEVELS.includes(w.level)) errors.push(`${label}: レベル "${w.level}" が不正です`)
 
-  // 例文に見出し語（語尾変化を考慮して末尾の e / y を除いた形）が含まれているか
-  const stem = String(w.word).toLowerCase().replace(/[ey]$/, '')
-  if (!String(w.example).toLowerCase().includes(stem)) warnings.push(`${label}: 例文に単語が含まれていない可能性があります`)
+  // 例文に見出し語が含まれているか。語尾変化（carry → carried など）を考慮して末尾の e / y を除き、
+  // 熟語（carry out など）は単語ごとに確かめる
+  const example = String(w.example).toLowerCase()
+  // be は was/is などに、one's / oneself は your / yourself などに変わるので照合しない
+  const parts = String(w.word).toLowerCase().split(/\s+/).filter((p) => !['be', "one's", 'oneself'].includes(p))
+  const found = (part) =>
+    example.includes(part.replace(/[ey]$/, '')) || (IRREGULAR[part] ?? []).some((form) => example.includes(form))
+  if (!parts.every(found)) {
+    warnings.push(`${label}: 例文に単語が含まれていない可能性があります`)
+  }
+
+  // 同じつづりの単語が別の品詞でも入っていると、クイズで紛らわしいので警告
+  const spelling = String(w.word).toLowerCase()
+  if (seenSpellings.has(spelling)) warnings.push(`${label}: 同じつづりの単語が別の品詞でも登録されています`)
+  seenSpellings.add(spelling)
 }
 
 for (const m of warnings) console.warn('⚠ ' + m)

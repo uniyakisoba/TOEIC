@@ -13,6 +13,14 @@ const words = Array.from({ length: 10 }, (_, i) => mkWord(i + 1))
 const log = (date: string, reviewed = 5, newLearned = 0): DailyLog => ({ date, reviewed, newLearned, again: 0 })
 
 describe('buildQueue', () => {
+  it('新しい単語はレベルの低い順、同じレベルでは収録順に並べる', () => {
+    const mixed = [
+      { ...mkWord(1), level: 860 as const }, { ...mkWord(2), level: 730 as const },
+      { ...mkWord(3), level: 600 as const }, { ...mkWord(4), level: 730 as const }, { ...mkWord(5), level: 600 as const },
+    ]
+    expect(buildQueue(mixed, new Map(), D, 4).map((i) => i.word.id)).toEqual(['w3', 'w5', 'w2', 'w4'])
+  })
+
   it('期限が来た復習を先に、その後に新しい単語を上限まで並べる', () => {
     const due = { ...newCardState('w3', '2026-11-20'), due: '2026-11-27' }
     const future = { ...newCardState('w5', D), due: '2026-12-10' }
